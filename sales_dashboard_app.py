@@ -64,6 +64,24 @@ st.write(
 # SIDEBAR FILTERS
 st.sidebar.header("🎛️ Dashboard Filters")
 
+# RESET ALL FILTERS BUTTON
+def clear_all_filters():
+    for key in [
+        "filter_dates",
+        "filter_regions",
+        "filter_categories",
+        "filter_sub_categories",
+        "filter_segments"
+    ]:
+        if key in st.session_state:
+            del st.session_state[key]
+
+st.sidebar.button(
+    "🧹 Clear All Filters",
+    on_click=clear_all_filters,
+    use_container_width=True
+)
+
 # DATE FILTER
 min_date = df["Order Date"].min().date()
 max_date = df["Order Date"].max().date()
@@ -72,7 +90,8 @@ selected_dates = st.sidebar.date_input(
     "📅 Order Date",
     value=(min_date, max_date),
     min_value=min_date,
-    max_value=max_date
+    max_value=max_date,
+    key="filter_dates"
 )
 
 # REGION FILTER
@@ -83,7 +102,8 @@ regions = sorted(
 selected_regions = st.sidebar.multiselect(
     "🌎 Region",
     options=regions,
-    default=regions
+    default=regions,
+    key="filter_regions"
 )
 
 # CATEGORY FILTER
@@ -94,7 +114,8 @@ categories = sorted(
 selected_categories = st.sidebar.multiselect(
     "🏷️ Category",
     options=categories,
-    default=categories
+    default=categories,
+    key="filter_categories"
 )
 
 # SUB-CATEGORY FILTER
@@ -105,7 +126,8 @@ sub_categories = sorted(
 selected_sub_categories = st.sidebar.multiselect(
     "📦 Sub-Category",
     options=sub_categories,
-    default=sub_categories
+    default=sub_categories,
+    key="filter_sub_categories"
 )
 
 # CUSTOMER SEGMENT FILTER
@@ -116,7 +138,8 @@ segments = sorted(
 selected_segments = st.sidebar.multiselect(
     "👥 Customer Segment",
     options=segments,
-    default=segments
+    default=segments,
+    key="filter_segments"
 )
 
 # APPLY FILTERS
@@ -630,7 +653,18 @@ if st.button("🤖 Ask Gemini"):
             )
         )
 
-
+        segment_data = (
+    filtered_df
+    .groupby("Segment", as_index=False)
+    .agg(
+        Sales=("Sales", "sum"),
+        Profit=("Profit", "sum")
+    )
+    .sort_values(
+        "Profit",
+        ascending=False
+    )
+)
         
         # BUSINESS DATA SUMMARY
         
@@ -659,6 +693,9 @@ REGIONAL PERFORMANCE:
 SUB-CATEGORY PERFORMANCE:
 {subcategory_data.to_string(index=False)}
 
+CUSTOMER SEGMENT PERFORMANCE:
+{segment_data.to_string(index=False)}
+
 Instructions:
 - Give a clear and concise business answer.
 - Use numbers from the provided data when useful.
@@ -667,8 +704,6 @@ Instructions:
   data, clearly say that the available data is insufficient.
 - Keep the answer relevant to a Sales Manager.
 """
-
-
         
         # GEMINI RESPONSE
         with st.spinner(
