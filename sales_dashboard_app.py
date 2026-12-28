@@ -43,6 +43,7 @@ def load_data():
     # Convert Order Date to datetime
     df["Order Date"] = pd.to_datetime(
         df["Order Date"],
+        format="mixed",
         errors="coerce"
     )
 
